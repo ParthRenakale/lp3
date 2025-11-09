@@ -1,0 +1,265 @@
+#include <iostream>
+using namespace std;
+
+int fib(int n, int &count) {
+    count++;  // Counting each function call as a step
+    if (n == 0 || n == 1)
+        return n;
+    return fib(n - 1, count) + fib(n - 2, count);
+}
+
+int main() {
+    int n;
+    cout << "Enter the number of terms: ";
+    cin >> n;
+
+    int count = 0;
+    cout << "Fibonacci Series: ";
+    for (int i = 0; i < n; i++) {
+        count++; // loop iteration step
+        int c = 0;
+        cout << fib(i, c) << " ";
+        count += c; // add steps from recursive calls
+    }
+
+    cout << "\nTotal step count: " << count << endl;
+    return 0;
+}
+
+
+=========================
+
+#include <iostream>
+#include <algorithm>
+using namespace std;
+
+int main() {
+    int n;
+    cout << "Enter number of jobs: ";
+    cin >> n;
+
+    char id[n];
+    int deadline[n], profit[n];
+    for (int i = 0; i < n; i++) {
+        cout << "Enter JobID, Deadline, Profit: ";
+        cin >> id[i] >> deadline[i] >> profit[i];
+    }
+
+    // Sort by profit (simple bubble sort for clarity)
+    for (int i = 0; i < n - 1; i++) {
+        for (int j = 0; j < n - i - 1; j++) {
+            if (profit[j] < profit[j + 1]) {
+                swap(profit[j], profit[j + 1]);
+                swap(deadline[j], deadline[j + 1]);
+                swap(id[j], id[j + 1]);
+            }
+        }
+    }
+
+    int maxd = 0;
+    for (int i = 0; i < n; i++)
+        if (deadline[i] > maxd) maxd = deadline[i];
+
+    char slot[maxd + 1];
+    for (int i = 1; i <= maxd; i++) slot[i] = '-';
+
+    int totalProfit = 0, step = 0;
+
+    for (int i = 0; i < n; i++) {
+        for (int j = deadline[i]; j > 0; j--) {
+            step++;
+            if (slot[j] == '-') {
+                slot[j] = id[i];
+                totalProfit += profit[i];
+                break;
+            }
+        }
+    }
+
+    cout << "\nJob order: ";
+    for (int i = 1; i <= maxd; i++)
+        if (slot[i] != '-') cout << slot[i] << " ";
+
+    cout << "\nTotal Profit: " << totalProfit;
+    cout << "\nStep Count: " << step << endl;
+}
+
+
+
+============================================
+
+#include <iostream>
+#include <algorithm>
+#include <iomanip>
+using namespace std;
+
+int main() {
+    int n, step = 0;
+    float W;
+    cout << "Enter number of items: ";
+    cin >> n;
+    cout << "Enter knapsack capacity: ";
+    cin >> W;
+
+    float weight[n], profit[n], ratio[n];
+    for (int i = 0; i < n; i++) {
+        cout << "Enter profit and weight for item " << i + 1 << ": ";
+        cin >> profit[i] >> weight[i];
+        ratio[i] = profit[i] / weight[i];
+    }
+
+    // Sort by profit/weight ratio (descending)
+    for (int i = 0; i < n - 1; i++)
+        for (int j = 0; j < n - i - 1; j++)
+            if (ratio[j] < ratio[j + 1]) {
+                swap(ratio[j], ratio[j + 1]);
+                swap(profit[j], profit[j + 1]);
+                swap(weight[j], weight[j + 1]);
+            }
+
+    float totalProfit = 0;
+    for (int i = 0; i < n; i++) {
+        step++;
+        if (weight[i] <= W) {
+            W -= weight[i];
+            totalProfit += profit[i];
+        } else {
+            totalProfit += ratio[i] * W;
+            break;
+        }
+    }
+
+    cout << fixed << setprecision(2);
+    cout << "\nMaximum Profit: " << totalProfit;
+    cout << "\nStep Count: " << step << endl;
+
+    return 0;
+}
+
+===================================
+
+
+#include <iostream>
+#include <algorithm>
+using namespace std;
+
+int main() {
+    int n, W;
+    cout << "Enter number of items: ";
+    cin >> n;
+    cout << "Enter knapsack capacity: ";
+    cin >> W;
+
+    int wt[n + 1], val[n + 1];
+    for (int i = 1; i <= n; i++) {
+        cout << "Enter value and weight for item " << i << ": ";
+        cin >> val[i] >> wt[i];
+    }
+
+    int dp[n + 1][W + 1];
+    int step = 0;
+
+    for (int i = 0; i <= n; i++) {
+        for (int w = 0; w <= W; w++) {
+            step++;
+            if (i == 0 || w == 0)
+                dp[i][w] = 0;
+            else if (wt[i] <= w)
+                dp[i][w] = max(val[i] + dp[i - 1][w - wt[i]], dp[i - 1][w]);
+            else
+                dp[i][w] = dp[i - 1][w];
+        }
+    }
+
+    cout << "\nMaximum Value: " << dp[n][W];
+    cout << "\nStep Count: " << step << endl;
+
+    return 0;
+}
+
+
+
+==========================
+==========================
+
+BT
+
+10. Write a smart contract on a test network, for Bank account of a customer for following operations: (BT) 1. Deposit money 2. Withdraw Money 3. Show balance
+
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.0;
+
+contract SimpleBank {
+    // Mapping to store each user's balance
+    mapping(address => uint) public balance;
+
+    // Deposit Ether into the bank
+    function deposit() public payable {
+        require(msg.value > 0, "Deposit amount must be greater than 0");
+        balance[msg.sender] += msg.value;
+    }
+
+    // Withdraw Ether from the bank
+    function withdraw(uint amount) public {
+        uint weiAmount = amount * 1e18; // Convert Ether to Wei
+        require(balance[msg.sender] >= weiAmount, "Insufficient balance");
+        balance[msg.sender] -= weiAmount;
+        payable(msg.sender).transfer(weiAmount);
+    }
+
+    // Display current balance (in Ether)
+    function display() public view returns (uint) {
+        return balance[msg.sender] / 1e18;
+    }
+}
+
+
+====================================
+
+11.	Write a program in solidity to create Student data. Use the following constructs:  
+Structures (BT)
+•  Arrays
+•  Fallback
+Deploy this as smart contract on Ethereum and observe the transaction fee and Gas values.
+
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.0;
+
+contract StudentCode {
+    // Structure to hold student details
+    struct Student {
+        uint id;
+        string name;
+        uint roll;
+    }
+
+    // Dynamic array to store all students
+    Student[] public students;
+
+    // Function to add a new student
+    function addStudent(uint _id, string memory _name, uint _roll) public {
+        students.push(Student(_id, _name, _roll));
+    }
+
+    // Function to get student details by array index (ID position)
+    function getStudentById(uint index) public view returns (uint, string memory, uint) {
+        require(index < students.length, "Invalid student index");
+        Student memory s = students[index];
+        return (s.id, s.name, s.roll);
+    }
+
+    // Fallback function - called when non-existent function is called
+    fallback() external payable {
+        revert("Function does not exist");
+    }
+
+    // Optional: Receive Ether (not required, but helps avoid fallback triggers)
+    receive() external payable {}
+}
+
+
+=====================================
+=====================================
+
+ML
+

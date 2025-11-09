@@ -1,0 +1,194 @@
+#include <iostream>
+using namespace std;
+
+int stepCount = 0;
+
+int fibonacci(int n) {
+    stepCount++; // count every function call as a step
+    if (n <= 1)
+        return n;
+    else
+        return fibonacci(n - 1) + fibonacci(n - 2);
+}
+
+int main() {
+    int n;
+    cout << "Enter n: ";
+    cin >> n;
+
+    cout << "Fibonacci(" << n << ") = " << fibonacci(n) << endl;
+    cout << "Total steps taken: " << stepCount << endl;
+
+    return 0;
+}
+
+
+
+
+
+Program: Job Sequencing with Deadlines (Greedy Method)
+#include <iostream>
+#include <algorithm>
+using namespace std;
+
+int main() {
+    int n;
+    cout << "Enter number of jobs: ";
+    cin >> n;
+
+    char id[n];
+    int deadline[n], profit[n];
+    for (int i = 0; i < n; i++) {
+        cout << "Enter JobID, Deadline, Profit: ";
+        cin >> id[i] >> deadline[i] >> profit[i];
+    }
+
+    // Sort by profit (simple bubble sort for clarity)
+    for (int i = 0; i < n - 1; i++) {
+        for (int j = 0; j < n - i - 1; j++) {
+            if (profit[j] < profit[j + 1]) {
+                swap(profit[j], profit[j + 1]);
+                swap(deadline[j], deadline[j + 1]);
+                swap(id[j], id[j + 1]);
+            }
+        }
+    }
+
+    int maxd = 0;
+    for (int i = 0; i < n; i++)
+        if (deadline[i] > maxd) maxd = deadline[i];
+
+    char slot[maxd + 1];
+    for (int i = 1; i <= maxd; i++) slot[i] = '-';
+
+    int totalProfit = 0, step = 0;
+
+    for (int i = 0; i < n; i++) {
+        for (int j = deadline[i]; j > 0; j--) {
+            step++;
+            if (slot[j] == '-') {
+                slot[j] = id[i];
+                totalProfit += profit[i];
+                break;
+            }
+        }
+    }
+
+    cout << "\nJob order: ";
+    for (int i = 1; i <= maxd; i++)
+        if (slot[i] != '-') cout << slot[i] << " ";
+
+    cout << "\nTotal Profit: " << totalProfit;
+    cout << "\nStep Count: " << step << endl;
+}
+
+
+
+
+
+
+
+
+
+Fractional Knapsack
+#include <iostream>
+#include <algorithm>
+using namespace std;
+
+int main() {
+    int n;
+    float W;
+    cout << "Enter number of items: ";
+    cin >> n;
+    cout << "Enter knapsack capacity: ";
+    cin >> W;
+
+    float weight[n], profit[n], ratio[n];
+    for (int i = 0; i < n; i++) {
+        cout << "Enter profit and weight for item " << i + 1 << ": ";
+        cin >> profit[i] >> weight[i];
+        ratio[i] = profit[i] / weight[i];
+    }
+
+    // Sort by profit/weight ratio (descending)
+    for (int i = 0; i < n - 1; i++)
+        for (int j = 0; j < n - i - 1; j++)
+            if (ratio[j] < ratio[j + 1]) {
+                swap(ratio[j], ratio[j + 1]);
+                swap(profit[j], profit[j + 1]);
+                swap(weight[j], weight[j + 1]);
+            }
+
+    float totalProfit = 0, step = 0;
+    for (int i = 0; i < n; i++) {
+        step++;
+        if (weight[i] <= W) {
+            W -= weight[i];
+            totalProfit += profit[i];
+        } else {
+            totalProfit += ratio[i] * W;
+            break;
+        }
+    }
+
+    cout << "\nMaximum Profit: " << totalProfit;
+    cout << "\nStep Count: " << step << endl;
+}
+
+
+
+
+
+
+0-1 Knapsack using Dynamic Programming (Simple Version)
+#include <iostream>
+using namespace std;
+
+int main() {
+    int n, W;
+    cout << "Enter number of items: ";
+    cin >> n;
+    cout << "Enter knapsack capacity: ";
+    cin >> W;
+
+    int wt[n + 1], val[n + 1];
+    for (int i = 1; i <= n; i++) {
+        cout << "Enter value and weight for item " << i << ": ";
+        cin >> val[i] >> wt[i];
+    }
+
+    int dp[n + 1][W + 1], step = 0;
+
+    for (int i = 0; i <= n; i++) {
+        for (int w = 0; w <= W; w++) {
+            step++;
+            if (i == 0 || w == 0)
+                dp[i][w] = 0;
+            else if (wt[i] <= w)
+                dp[i][w] = max(val[i] + dp[i - 1][w - wt[i]], dp[i - 1][w]);
+            else
+                dp[i][w] = dp[i - 1][w];
+        }
+    }
+
+    cout << "\nMaximum Value: " << dp[n][W];
+    cout << "\nStep Count: " << step << endl;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
